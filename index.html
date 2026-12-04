@@ -943,6 +943,23 @@ footer bdi {
     window.addEventListener('hashchange', function () { go(location.hash, false); });
 
     /* ---------- boot ---------- */
+    // Times published for alerts.js: recomputed every minute so the bell always
+    // knows today's schedule, whichever tab is open.
+    function publishTimes() {
+        var t = cairoToday(Date.now());
+        var p = place();
+        window.PrayerApp = {
+            times: computeTimes(t.y, t.m, t.d, p.lat, p.lng),
+            place: p.label,
+            date: t,
+            clockTime: clockTime,
+            labelOf: labelOf,
+            PRAYERS: PRAYERS
+        };
+    }
+    publishTimes();
+    setInterval(publishTimes, 60000);
+
     go(location.hash, false);
 
     // Warm the first Quran chunk once the page is idle, so the first surah opens fast.
@@ -965,5 +982,7 @@ footer bdi {
 <script>
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 </script>
+<script src="alerts.js" defer></script>
 </body>
 </html>
+
