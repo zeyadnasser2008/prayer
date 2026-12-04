@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4d42">
+<meta name="color-scheme" content="light">
+<title>مواعيد الصلاة والأذكار والقرآن — تصميم Zeyadnasser</title>
+<meta name="description" content="مواعيد الصلاة في مصر، أذكار حصن المسلم، والقرآن الكريم كامل. تصميم Zeyadnasser.">
+<meta property="og:title" content="مواعيد الصلاة والأذكار والقرآن — تصميم Zeyadnasser">
+<meta property="og:description" content="مواعيد الصلاة في مصر، الأذكار، والقرآن الكريم كامل.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f4d42'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23e4c98d' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23e4c98d'/%3E%3C/svg%3E">
+<style>
+/* Warm parchment, deep green and gold. Everything is CSS: no images, no extra requests. */
+:root {
+    color-scheme: light;
+    --green: #0f4d42;
+    --green-2: #176b59;
+    --green-3: #2b8a70;
+    --mint: #d9e9dc;
+    --mint-2: #eef4e7;
+    --gold: #b0812c;
+    --gold-2: #e4c98d;
+    --paper: #f7edd7;
+    --paper-2: #fdf8ec;
+    --ink: #22322c;
+    --ink-2: rgb(34 50 44 / 0.72);
+    --ink-3: rgb(34 50 44 / 0.55);
+    --line: rgb(15 77 66 / 0.16);
+    --naskh: "PrayNaskh", "Noto Naskh Arabic", "Times New Roman", serif;
+    --kufi: "PrayKufi", "Noto Kufi Arabic", system-ui, sans-serif;
+}
+
+@font-face {
+    font-family: "PrayNaskh";
+    src: url("NotoNaskhArabic-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PrayKufi";
+    src: url("NotoKufiArabic-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    padding: 0 12px 28px;
+    font-family: var(--kufi);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink);
+    background:
+        radial-gradient(120% 60% at 50% 0%, #fdf8ec 0%, #f7edd7 45%, #f2e6cb 100%),
+        var(--paper);
+    background-attachment: fixed;
+}
+
+.wrap { max-width: 760px; margin: 0 auto; }
+
+/* ---------- hero ---------- */
+.hero {
+    position: relative;
+    margin: 12px 0 14px;
+    padding: 24px 16px 22px;
+    text-align: center;
+    border-radius: 24px;
+    background: linear-gradient(150deg, #0b3f37 0%, #14594c 52%, #1d7259 100%);
+    box-shadow: 0 10px 24px rgb(11 63 55 / 0.22);
+    overflow: hidden;
+}
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgb(228 201 141 / 0.35);
+    border-radius: 19px;
+    pointer-events: none;
+}
+.hero-orn { display: block; font-family: var(--naskh); font-size: 26px; line-height: 1; color: var(--gold-2); }
+.hero-by {
+    margin: 6px 0 0;
+    font-family: var(--kufi);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    color: var(--mint);
+}
+.hero-name {
+    margin: 2px 0 0;
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(34px, 11vw, 46px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #fff7e6;
+    direction: ltr;
+}
+.hero-line {
+    display: block;
+    width: 76px;
+    height: 2px;
+    margin: 12px auto 0;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-2), transparent);
+}
+
+/* ---------- tabs ---------- */
+.tabs {
+    position: sticky;
+    top: 6px;
+    z-index: 5;
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    background: #e8d9b8;
+    box-shadow: 0 4px 12px rgb(92 74 44 / 0.12);
+}
+.tab {
+    flex: 1;
+    min-height: 46px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: #5c4a2c;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.tab.is-on { background: var(--green); color: #fdf5e4; box-shadow: 0 2px 8px rgb(15 77 66 / 0.28); }
+
+/* ---------- cards ---------- */
+.card {
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--paper-2);
+}
+.card.mint { background: var(--mint-2); }
+.card h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green);
+}
+.card h2 small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+
+.field { display: flex; align-items: center; gap: 10px; }
+.field label { font-size: 13px; font-weight: 700; color: var(--green-2); white-space: nowrap; }
+.field select {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+}
+.geo {
+    min-height: 44px;
+    margin-top: 10px;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green-2);
+    cursor: pointer;
+}
+.geo[disabled] { opacity: 0.5; }
+
+/* ---------- next prayer ---------- */
+.next {
+    padding: 18px;
+    margin-bottom: 14px;
+    border-radius: 20px;
+    background: linear-gradient(140deg, var(--green) 0%, var(--green-2) 100%);
+    box-shadow: 0 8px 18px rgb(15 77 66 / 0.2);
+    text-align: center;
+}
+.next-label { display: block; font-size: 12px; letter-spacing: 0.05em; color: rgb(253 248 236 / 0.75); }
+.next-name { display: block; margin: 2px 0 0; font-size: 26px; font-weight: 700; color: #fff6e2; }
+.next-left { display: block; margin-top: 2px; font-family: var(--naskh); font-size: 17px; color: var(--gold-2); }
+
+/* ---------- prayer rows ---------- */
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 2px;
+    border-bottom: 1px solid rgb(15 77 66 / 0.12);
+}
+.rows li:last-child { border-bottom: 0; }
+.rows .n { font-weight: 700; color: var(--ink); }
+.rows .v { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--green); }
+.rows li.now .n, .rows li.now .v { color: var(--gold); }
+.rows li.now .n::after { content: " •"; }
+.week .n { font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.week .d { display: block; font-size: 12px; color: var(--ink-3); }
+.week .v { font-size: 13px; font-weight: 400; text-align: end; }
+
+.src { margin: 16px 2px 0; font-size: 12px; line-height: 1.8; color: var(--ink-3); }
+.src a { color: var(--green-2); }
+
+/* ---------- adhkar ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip {
+    min-height: 42px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper-2);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green-2);
+    cursor: pointer;
+}
+.chip.is-on { background: var(--green); border-color: var(--green); color: #fdf5e4; }
+
+.dhikr {
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--paper-2);
+    transition: background-color 0.2s;
+}
+.dhikr.done { background: var(--mint); border-color: rgb(15 77 66 / 0.3); }
+.dhikr-text {
+    margin: 0 0 12px;
+    font-family: var(--naskh);
+    font-size: 20px;
+    line-height: 2;
+    color: var(--ink);
+}
+.dhikr-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dhikr-count { font-family: var(--naskh); font-size: 15px; font-weight: 700; color: var(--gold); }
+.btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid rgb(15 77 66 / 0.22);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green);
+    cursor: pointer;
+}
+.btn:disabled { opacity: 0.4; }
+.btn.solid { background: var(--green); border-color: var(--green); color: #fdf5e4; }
+
+/* ---------- quran ---------- */
+.search {
+    width: 100%;
+    min-height: 48px;
+    margin-bottom: 12px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+}
+.surahs { display: grid; gap: 8px; grid-template-columns: 1fr; }
+@media (min-width: 560px) { .surahs { grid-template-columns: 1fr 1fr; } }
+.surah {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper-2);
+    font: inherit;
+    color: var(--ink);
+    text-align: start;
+    cursor: pointer;
+}
+.surah-n {
+    flex: none;
+    font-family: var(--naskh);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--mint);
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 700;
+}
+.surah-name { flex: 1; font-family: var(--naskh); font-size: 19px; color: var(--green); }
+.surah-count { font-family: var(--naskh); font-size: 13px; color: var(--ink-3); }
+
+.reader-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.reader-nav { display: flex; gap: 8px; }
+.reader {
+    padding: 18px 14px 22px;
+    border: 1px solid rgb(15 77 66 / 0.2);
+    border-radius: 20px;
+    background: linear-gradient(180deg, #fdf8ea 0%, #f9f0da 100%);
+}
+.surah-title {
+    margin: 0;
+    text-align: center;
+    font-family: var(--kufi);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.6;
+    color: var(--green);
+}
+.surah-meta { margin: 0 0 14px; text-align: center; font-size: 13px; font-weight: 700; color: var(--gold); }
+.basmala { margin: 0 0 10px; text-align: center; font-family: var(--naskh); font-size: 24px; line-height: 2; color: var(--green-2); }
+.quran-text { margin: 0; font-family: var(--naskh); font-size: 25px; line-height: 2.25; text-align: justify; color: var(--ink); }
+.ayah-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    margin: 0 4px;
+    padding: 0 4px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    vertical-align: middle;
+    font-family: var(--naskh);
+    font-size: 15px;
+    line-height: 1;
+    color: var(--gold);
+}
+
+/* ---------- states ---------- */
+.loading { margin: 22px 0; text-align: center; font-size: 15px; color: var(--green-2); }
+.fail {
+    margin: 18px 0;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--paper-2);
+    text-align: center;
+}
+.fail p { margin: 0 0 12px; font-size: 15px; }
+
+footer { margin: 22px 0 0; text-align: center; font-size: 13px; color: var(--green-2); }
+footer bdi {
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--green);
+}
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header class="hero">
+        <span class="hero-orn" aria-hidden="true">۞</span>
+        <p class="hero-by">تصميم</p>
+        <p class="hero-name">Zeyadnasser</p>
+        <span class="hero-line" aria-hidden="true"></span>
+    </header>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <main id="view"></main>
+    <footer>تصميم <bdi>Zeyadnasser</bdi></footer>
+</div>
+<noscript><p style="text-align:center;margin:24px">الصفحة محتاجة JavaScript عشان تشتغل.</p></noscript>
+<script>
+/* Prayer times, adhkar and Quran. Plain JavaScript, no libraries, no network calls
+   except the local Quran chunks and the two fonts. */
+(function () {
+    'use strict';
+
+    var SURAHS = [{"n":1,"name":"ٱلْفَاتِحَةِ","meccan":true,"count":7},{"n":2,"name":"البَقَرَةِ","meccan":false,"count":286},{"n":3,"name":"آلِ عِمۡرَانَ","meccan":false,"count":200},{"n":4,"name":"النِّسَاءِ","meccan":false,"count":176},{"n":5,"name":"المَائـِدَةِ","meccan":false,"count":120},{"n":6,"name":"الأَنۡعَامِ","meccan":true,"count":165},{"n":7,"name":"الأَعۡرَافِ","meccan":true,"count":206},{"n":8,"name":"الأَنفَالِ","meccan":false,"count":75},{"n":9,"name":"التَّوۡبَةِ","meccan":false,"count":129},{"n":10,"name":"يُونُسَ","meccan":true,"count":109},{"n":11,"name":"هُودٍ","meccan":true,"count":123},{"n":12,"name":"يُوسُفَ","meccan":true,"count":111},{"n":13,"name":"الرَّعۡدِ","meccan":false,"count":43},{"n":14,"name":"إِبۡرَاهِيمَ","meccan":true,"count":52},{"n":15,"name":"الحِجۡرِ","meccan":true,"count":99},{"n":16,"name":"النَّحۡلِ","meccan":true,"count":128},{"n":17,"name":"الإِسۡرَاءِ","meccan":true,"count":111},{"n":18,"name":"الكَهۡفِ","meccan":true,"count":110},{"n":19,"name":"مَرۡيَمَ","meccan":true,"count":98},{"n":20,"name":"طه","meccan":true,"count":135},{"n":21,"name":"الأَنبِيَاءِ","meccan":true,"count":112},{"n":22,"name":"الحَجِّ","meccan":false,"count":78},{"n":23,"name":"المُؤۡمِنُونَ","meccan":true,"count":118},{"n":24,"name":"النُّورِ","meccan":false,"count":64},{"n":25,"name":"الفُرۡقَانِ","meccan":true,"count":77},{"n":26,"name":"الشُّعَرَاءِ","meccan":true,"count":227},{"n":27,"name":"النَّمۡلِ","meccan":true,"count":93},{"n":28,"name":"القَصَصِ","meccan":true,"count":88},{"n":29,"name":"العَنكَبُوتِ","meccan":true,"count":69},{"n":30,"name":"الرُّومِ","meccan":true,"count":60},{"n":31,"name":"لُقۡمَانَ","meccan":true,"count":34},{"n":32,"name":"السَّجۡدَةِ","meccan":true,"count":30},{"n":33,"name":"الأَحۡزَابِ","meccan":false,"count":73},{"n":34,"name":"سَبَإٍ","meccan":true,"count":54},{"n":35,"name":"فَاطِرٍ","meccan":true,"count":45},{"n":36,"name":"يسٓ","meccan":true,"count":83},{"n":37,"name":"الصَّافَّاتِ","meccan":true,"count":182},{"n":38,"name":"صٓ","meccan":true,"count":88},{"n":39,"name":"الزُّمَرِ","meccan":true,"count":75},{"n":40,"name":"غَافِرٍ","meccan":true,"count":85},{"n":41,"name":"فُصِّلَتۡ","meccan":true,"count":54},{"n":42,"name":"الشُّورَىٰ","meccan":true,"count":53},{"n":43,"name":"الزُّخۡرُفِ","meccan":true,"count":89},{"n":44,"name":"الدُّخَانِ","meccan":true,"count":59},{"n":45,"name":"الجَاثِيَةِ","meccan":true,"count":37},{"n":46,"name":"الأَحۡقَافِ","meccan":true,"count":35},{"n":47,"name":"مُحَمَّدٍ","meccan":false,"count":38},{"n":48,"name":"الفَتۡحِ","meccan":false,"count":29},{"n":49,"name":"الحُجُرَاتِ","meccan":false,"count":18},{"n":50,"name":"قٓ","meccan":true,"count":45},{"n":51,"name":"الذَّارِيَاتِ","meccan":true,"count":60},{"n":52,"name":"الطُّورِ","meccan":true,"count":49},{"n":53,"name":"النَّجۡمِ","meccan":true,"count":62},{"n":54,"name":"القَمَرِ","meccan":true,"count":55},{"n":55,"name":"الرَّحۡمَٰن","meccan":false,"count":78},{"n":56,"name":"الوَاقِعَةِ","meccan":true,"count":96},{"n":57,"name":"الحَدِيدِ","meccan":false,"count":29},{"n":58,"name":"المُجَادلَةِ","meccan":false,"count":22},{"n":59,"name":"الحَشۡرِ","meccan":false,"count":24},{"n":60,"name":"المُمۡتَحنَةِ","meccan":false,"count":13},{"n":61,"name":"الصَّفِّ","meccan":false,"count":14},{"n":62,"name":"الجُمُعَةِ","meccan":false,"count":11},{"n":63,"name":"المُنَافِقُونَ","meccan":false,"count":11},{"n":64,"name":"التَّغَابُنِ","meccan":false,"count":18},{"n":65,"name":"الطَّلَاقِ","meccan":false,"count":12},{"n":66,"name":"التَّحۡرِيمِ","meccan":false,"count":12},{"n":67,"name":"المُلۡكِ","meccan":true,"count":30},{"n":68,"name":"القَلَمِ","meccan":true,"count":52},{"n":69,"name":"الحَاقَّةِ","meccan":true,"count":52},{"n":70,"name":"المَعَارِجِ","meccan":true,"count":44},{"n":71,"name":"نُوحٍ","meccan":true,"count":28},{"n":72,"name":"الجِنِّ","meccan":true,"count":28},{"n":73,"name":"المُزَّمِّلِ","meccan":true,"count":20},{"n":74,"name":"المُدَّثِّرِ","meccan":true,"count":56},{"n":75,"name":"القِيَامَةِ","meccan":true,"count":40},{"n":76,"name":"الإِنسَانِ","meccan":false,"count":31},{"n":77,"name":"المُرۡسَلَاتِ","meccan":true,"count":50},{"n":78,"name":"النَّبَإِ","meccan":true,"count":40},{"n":79,"name":"النَّازِعَاتِ","meccan":true,"count":46},{"n":80,"name":"عَبَسَ","meccan":true,"count":42},{"n":81,"name":"التَّكۡوِيرِ","meccan":true,"count":29},{"n":82,"name":"الانفِطَارِ","meccan":true,"count":19},{"n":83,"name":"المُطَفِّفِينَ","meccan":true,"count":36},{"n":84,"name":"الانشِقَاقِ","meccan":true,"count":25},{"n":85,"name":"البُرُوجِ","meccan":true,"count":22},{"n":86,"name":"الطَّارِقِ","meccan":true,"count":17},{"n":87,"name":"الأَعۡلَىٰ","meccan":true,"count":19},{"n":88,"name":"الغَاشِيَةِ","meccan":true,"count":26},{"n":89,"name":"الفَجۡرِ","meccan":true,"count":30},{"n":90,"name":"البَلَدِ","meccan":true,"count":20},{"n":91,"name":"الشَّمۡسِ","meccan":true,"count":15},{"n":92,"name":"اللَّيۡلِ","meccan":true,"count":21},{"n":93,"name":"الضُّحَىٰ","meccan":true,"count":11},{"n":94,"name":"الشَّرۡحِ","meccan":true,"count":8},{"n":95,"name":"التِّينِ","meccan":true,"count":8},{"n":96,"name":"العَلَقِ","meccan":true,"count":19},{"n":97,"name":"القَدۡرِ","meccan":true,"count":5},{"n":98,"name":"البَيِّنَةِ","meccan":false,"count":8},{"n":99,"name":"الزَّلۡزَلَةِ","meccan":false,"count":8},{"n":100,"name":"العَادِيَاتِ","meccan":true,"count":11},{"n":101,"name":"القَارِعَةِ","meccan":true,"count":11},{"n":102,"name":"التَّكَاثُرِ","meccan":true,"count":8},{"n":103,"name":"العَصۡرِ","meccan":true,"count":3},{"n":104,"name":"الهُمَزَةِ","meccan":true,"count":9},{"n":105,"name":"الفِيلِ","meccan":true,"count":5},{"n":106,"name":"قُرَيۡشٍ","meccan":true,"count":4},{"n":107,"name":"المَاعُونِ","meccan":true,"count":7},{"n":108,"name":"الكَوۡثَرِ","meccan":true,"count":3},{"n":109,"name":"الكَافِرُونَ","meccan":true,"count":6},{"n":110,"name":"النَّصۡرِ","meccan":false,"count":3},{"n":111,"name":"المَسَدِ","meccan":true,"count":5},{"n":112,"name":"الإِخۡلَاصِ","meccan":true,"count":4},{"n":113,"name":"الفَلَقِ","meccan":true,"count":5},{"n":114,"name":"النَّاسِ","meccan":true,"count":6}];
+    var CHUNK_OF = [1,1,2,3,4,5,6,6,7,7,8,8,8,9,9,9,9,10,10,10,11,11,11,11,12,12,12,12,13,13,13,13,13,14,14,14,14,14,15,15,15,15,15,16,16,16,16,16,16,16,16,16,17,17,17,17,17,17,17,17,17,17,17,17,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19];
+    var ADHKAR_B64 = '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';
+
+    /* ---------- small helpers ---------- */
+    var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+    function ar(n) {
+        return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
+    }
+    function esc(s) {
+        return String(s).replace(/[&<>"]/g, function (c) {
+            return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;';
+        });
+    }
+    function byId(id) { return document.getElementById(id); }
+    function store(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) { /* private mode */ }
+    }
+    function read(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    /* ---------- gzip + base64 ---------- */
+    var hasGunzip = typeof DecompressionStream !== 'undefined';
+    function gunzipB64(b64) {
+        if (!hasGunzip) return Promise.reject(new Error('no-gzip'));
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).text();
+    }
+
+    /* ---------- prayer time maths (PrayTimes-style solar equations) ---------- */
+    var dtr = function (d) { return (d * Math.PI) / 180; };
+    var rtd = function (r) { return (r * 180) / Math.PI; };
+    var sin = function (d) { return Math.sin(dtr(d)); };
+    var cos = function (d) { return Math.cos(dtr(d)); };
+    var tan = function (d) { return Math.tan(dtr(d)); };
+    var arcsin = function (x) { return rtd(Math.asin(x)); };
+    var arccos = function (x) { return rtd(Math.acos(x)); };
+    var arccot = function (x) { return rtd(Math.atan(1 / x)); };
+    var arctan2 = function (y, x) { return rtd(Math.atan2(y, x)); };
+
+    function fixRange(a, b) {
+        var r = a - b * Math.floor(a / b);
+        return r < 0 ? r + b : r;
+    }
+    function fixAngle(a) { return fixRange(a, 360); }
+    function fixHour(a) { return fixRange(a, 24); }
+
+    function julian(y, m, d) {
+        var year = y, month = m;
+        if (month <= 2) { year -= 1; month += 12; }
+        var A = Math.floor(year / 100);
+        var B = 2 - A + Math.floor(A / 4);
+        return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + d + B - 1524.5;
+    }
+    function sunPosition(jd) {
+        var D = jd - 2451545.0;
+        var g = fixAngle(357.529 + 0.98560028 * D);
+        var q = fixAngle(280.459 + 0.98564736 * D);
+        var L = fixAngle(q + 1.915 * sin(g) + 0.02 * sin(2 * g));
+        var e = 23.439 - 0.00000036 * D;
+        var decl = arcsin(sin(e) * sin(L));
+        var RA = fixHour(arctan2(cos(e) * sin(L), cos(L)) / 15);
+        return { decl: decl, eqt: q / 15 - RA };
+    }
+    function midDay(t, jd) { return fixHour(12 - sunPosition(jd + t).eqt); }
+    function sunAngleTime(angle, t, ccw, jd, lat) {
+        var decl = sunPosition(jd + t).decl;
+        var noon = midDay(t, jd);
+        var part = (1 / 15) * arccos((-sin(angle) - sin(decl) * sin(lat)) / (cos(decl) * cos(lat)));
+        return noon + (ccw ? -part : part);
+    }
+    function asrTime(factor, t, jd, lat) {
+        var decl = sunPosition(jd + t).decl;
+        var angle = -arccot(factor + tan(Math.abs(lat - decl)));
+        return sunAngleTime(angle, t, false, jd, lat);
+    }
+
+    /* Egyptian General Authority of Survey: Fajr 19.5°, Isha 17.5°, Asr by shadow ratio 1. */
+    var METHOD = { fajr: 19.5, isha: 17.5, asr: 1 };
+
+    function computeTimes(y, m, d, lat, lng) {
+        var jd = julian(y, m, d) - lng / (15 * 24);
+        var hours = {
+            fajr: sunAngleTime(METHOD.fajr, 5 / 24, true, jd, lat),
+            sunrise: sunAngleTime(0.833, 6 / 24, true, jd, lat),
+            dhuhr: midDay(12 / 24, jd),
+            asr: asrTime(METHOD.asr, 13 / 24, jd, lat),
+            maghrib: sunAngleTime(0.833, 18 / 24, false, jd, lat),
+            isha: sunAngleTime(METHOD.isha, 18 / 24, false, jd, lat)
+        };
+        var base = Date.UTC(y, m - 1, d);
+        var shift = lng / 15;
+        var at = function (h) { return new Date(base + (h - shift) * 3600000); };
+        return {
+            fajr: at(hours.fajr), sunrise: at(hours.sunrise), dhuhr: at(hours.dhuhr),
+            asr: at(hours.asr), maghrib: at(hours.maghrib), isha: at(hours.isha)
+        };
+    }
+
+    /* ---------- formatting ---------- */
+    var TZ = 'Africa/Cairo';
+    var FMT_TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+    var FMT_CLOCK = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
+    var FMT_DAY = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
+    var FMT_HIJRI = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn', { timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric' });
+
+    var PRAYERS = [
+        { key: 'fajr', label: 'الفجر', counted: true },
+        { key: 'sunrise', label: 'الشروق', counted: false },
+        { key: 'dhuhr', label: 'الظهر', counted: true },
+        { key: 'asr', label: 'العصر', counted: true },
+        { key: 'maghrib', label: 'المغرب', counted: true },
+        { key: 'isha', label: 'العشاء', counted: true }
+    ];
+
+    var CITIES = [
+        { v: 'giza', label: 'الجيزة', lat: 30.0131, lng: 31.2089 },
+        { v: 'cairo', label: 'القاهرة', lat: 30.0444, lng: 31.2357 },
+        { v: 'alex', label: 'الإسكندرية', lat: 31.2001, lng: 29.9187 },
+        { v: 'shebin', label: 'شبين الكوم (المنوفية)', lat: 30.5503, lng: 31.0090 },
+        { v: 'tanta', label: 'طنطا', lat: 30.7885, lng: 31.0019 },
+        { v: 'mansoura', label: 'المنصورة', lat: 31.0409, lng: 31.3785 },
+        { v: 'banha', label: 'بنها', lat: 30.4667, lng: 31.1833 },
+        { v: 'zagazig', label: 'الزقازيق', lat: 30.5877, lng: 31.5020 },
+        { v: 'portsaid', label: 'بورسعيد', lat: 31.2653, lng: 32.3019 },
+        { v: 'ismailia', label: 'الإسماعيلية', lat: 30.6043, lng: 32.2715 },
+        { v: 'suez', label: 'السويس', lat: 29.9668, lng: 32.5498 },
+        { v: 'fayoum', label: 'الفيوم', lat: 29.3084, lng: 30.8428 },
+        { v: 'benisuef', label: 'بني سويف', lat: 29.0661, lng: 31.0994 },
+        { v: 'minya', label: 'المنيا', lat: 28.1099, lng: 30.7503 },
+        { v: 'assiut', label: 'أسيوط', lat: 27.1809, lng: 31.1837 },
+        { v: 'sohag', label: 'سوهاج', lat: 26.5591, lng: 31.6957 },
+        { v: 'luxor', label: 'الأقصر', lat: 25.6872, lng: 32.6396 },
+        { v: 'aswan', label: 'أسوان', lat: 24.0889, lng: 32.8998 },
+        { v: 'matrouh', label: 'مرسى مطروح', lat: 31.3543, lng: 27.2373 },
+        { v: 'hurghada', label: 'الغردقة', lat: 27.2579, lng: 33.8116 }
+    ];
+
+    function clockTime(date) {
+        var parts = FMT_CLOCK.format(new Date(date.getTime() + 30000)).split(':');
+        var h = +parts[0];
+        var m = parts[1];
+        var h12 = h % 12 === 0 ? 12 : h % 12;
+        return h12 + ':' + m + '\u00A0' + (h < 12 ? 'ص' : 'م');
+    }
+    function dayLabel(date) { return FMT_DAY.format(date); }
+    function hijriLabel(date) { return FMT_HIJRI.format(date); }
+    function labelOf(key) {
+        for (var i = 0; i < PRAYERS.length; i += 1) if (PRAYERS[i].key === key) return PRAYERS[i].label;
+        return '';
+    }
+    function remaining(ms) {
+        var total = Math.max(0, Math.floor(ms / 60000));
+        var h = Math.floor(total / 60);
+        var m = total % 60;
+        var hourText = h === 0 ? '' : h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h <= 10 ? ar(h) + ' ساعات' : ar(h) + ' ساعة';
+        var minText = m === 0 ? '' : m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m <= 10 ? ar(m) + ' دقايق' : ar(m) + ' دقيقة';
+        if (hourText && minText) return hourText + ' و' + minText;
+        return hourText || minText || 'أقل من دقيقة';
+    }
+    function cairoToday(now) {
+        var p = FMT_TODAY.format(new Date(now)).split('-');
+        return { y: +p[0], m: +p[1], d: +p[2] };
+    }
+    function noonOf(y, m, d) { return new Date(Date.UTC(y, m - 1, d, 12)); }
+
+    /* ---------- state ---------- */
+    var state = {
+        tab: 'prayer',
+        city: read('pray.city') || 'giza',
+        geo: null,
+        openSurah: 0,
+        adhkarCat: '',
+        query: ''
+    };
+    try { state.geo = JSON.parse(read('pray.geo') || 'null'); } catch (e) { state.geo = null; }
+    if (state.geo && (typeof state.geo.lat !== 'number' || typeof state.geo.lng !== 'number')) state.geo = null;
+
+    function place() {
+        if (state.geo && state.city === 'geo') return { label: 'موقعك', lat: state.geo.lat, lng: state.geo.lng };
+        for (var i = 0; i < CITIES.length; i += 1) if (CITIES[i].v === state.city) return CITIES[i];
+        return CITIES[0];
+    }
+
+    /* ---------- Quran + adhkar data ---------- */
+    var adhkar = null;
+    var chunks = {};          // chunk number -> { surahNumber: [ayah, ...] } or 'loading' promise
+    var chunkWaiters = {};
+    var partCache = {};
+
+    function loadAdhkar() {
+        if (adhkar) return Promise.resolve(adhkar);
+        return gunzipB64(ADHKAR_B64).then(function (text) {
+            adhkar = JSON.parse(text);
+            return adhkar;
+        });
+    }
+
+    function loadChunk(n) {
+        if (chunks[n]) return Promise.resolve(chunks[n]);
+        if (chunkWaiters[n]) return chunkWaiters[n];
+        var part = n <= 10 ? 1 : 2;
+        var name = 'quran-part' + part + '.json';
+        chunkWaiters[n] = (partCache[part] || (partCache[part] = fetch(name).then(function (res) {
+                if (!res.ok) throw new Error('http ' + res.status);
+                return res.json();
+            })))
+            .then(function (body) {
+                var b64 = body[n];
+                if (!b64) throw new Error('missing chunk ' + n);
+                return gunzipB64(b64);
+            })
+            .then(function (text) {
+                var data = JSON.parse(text);
+                chunks[n] = data;
+                return data;
+            })
+            .catch(function (err) {
+                chunkWaiters[n] = null;
+                throw err;
+            });
+        return chunkWaiters[n];
+    }
+
+    /* ---------- rendering: prayer ---------- */
+    var nextTimer = null;
+
+    function nextPrayer(times, now, y, m, d, lat, lng) {
+        for (var i = 0; i < PRAYERS.length; i += 1) {
+            var p = PRAYERS[i];
+            if (!p.counted) continue;
+            if (times[p.key].getTime() > now) return { key: p.key, at: times[p.key], today: true };
+        }
+        var tomorrow = new Date(Date.UTC(y, m - 1, d + 1));
+        var later = computeTimes(tomorrow.getUTCFullYear(), tomorrow.getUTCMonth() + 1, tomorrow.getUTCDate(), lat, lng);
+        return { key: 'fajr', at: later.fajr, today: false };
+    }
+
+    function renderPrayer() {
+        var host = byId('view');
+        var now = Date.now();
+        var t = cairoToday(now);
+        var p = place();
+        var times = computeTimes(t.y, t.m, t.d, p.lat, p.lng);
+        var next = nextPrayer(times, now, t.y, t.m, t.d, p.lat, p.lng);
+        var today = noonOf(t.y, t.m, t.d);
+
+        var options = '';
+        if (state.geo) {
+            options += '<option value="geo"' + (state.city === 'geo' ? ' selected' : '') + '>موقعي (' + (state.geo.label || 'GPS') + ')</option>';
+        }
+        for (var i = 0; i < CITIES.length; i += 1) {
+            options += '<option value="' + CITIES[i].v + '"' + (state.city === CITIES[i].v ? ' selected' : '') + '>' + esc(CITIES[i].label) + '</option>';
+        }
+
+        var rows = '';
+        for (var j = 0; j < PRAYERS.length; j += 1) {
+            var pr = PRAYERS[j];
+            var isNext = pr.key === next.key && next.today;
+            rows += '<li class="' + (isNext ? 'now' : '') + '"><span class="n">' + pr.label + '</span><span class="v">' + clockTime(times[pr.key]) + '</span></li>';
+        }
+
+        var counted = PRAYERS.filter(function (x) { return x.counted; });
+        var week = '';
+        for (var k = 1; k <= 7; k += 1) {
+            var day = new Date(Date.UTC(t.y, t.m - 1, t.d + k));
+            var dayTimes = computeTimes(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate(), p.lat, p.lng);
+            var detail = counted.map(function (x) { return x.label + ' ' + clockTime(dayTimes[x.key]); }).join(' · ');
+            week += '<li class="week"><span><span class="n">' + dayLabel(day) + '</span><span class="d">' + detail + '</span></span></li>';
+        }
+
+        host.innerHTML =
+            '<div class="card"><div class="field"><label for="city">المدينة</label>' +
+            '<select id="city">' + options + '</select></div>' +
+            '<button class="geo" id="geo" type="button">' + (state.geo ? 'حدّث موقعي بالـGPS' : 'استخدم موقعي (GPS)') + '</button></div>' +
+            '<div class="next"><span class="next-label">الصلاة الجاية</span>' +
+            '<strong class="next-name">' + labelOf(next.key) + ' · ' + clockTime(next.at) + '</strong>' +
+            '<span class="next-left" id="left">باقي ' + remaining(next.at.getTime() - now) + '</span></div>' +
+            '<div class="card"><h2>مواعيد النهاردة<small>' + dayLabel(today) + ' · ' + hijriLabel(today) + '</small></h2>' +
+            '<ul class="rows">' + rows + '</ul></div>' +
+            '<div class="card mint"><h2>الأيام الجاية</h2><ul class="rows">' + week + '</ul></div>' +
+            '<p class="src">المواعيد بتوقيت مصر ومحسوبة بطريقة الهيئة المصرية العامة للمساحة: الفجر ١٩٫٥ درجة، العشاء ١٧٫٥ درجة، والعصر على مذهب الشافعي. ممكن تفرق دقيقة عن تقويم مسجدك.</p>';
+
+        byId('city').addEventListener('change', function (e) {
+            state.city = e.target.value;
+            store('pray.city', state.city);
+            renderPrayer();
+        });
+        byId('geo').addEventListener('click', askGeo);
+
+        clearInterval(nextTimer);
+        nextTimer = setInterval(function () {
+            var el = byId('left');
+            if (!el) { clearInterval(nextTimer); return; }
+            if (document.hidden) return;
+            var now2 = Date.now();
+            var t2 = cairoToday(now2);
+            if (t2.y !== t.y || t2.m !== t.m || t2.d !== t.d || next.at.getTime() - now2 <= 0) {
+                renderPrayer();
+                return;
+            }
+            el.textContent = 'باقي ' + remaining(next.at.getTime() - now2);
+        }, 10000);
+    }
+
+    function askGeo() {
+        var btn = byId('geo');
+        if (!navigator.geolocation) {
+            alert('المتصفح ده مش بيدعم تحديد الموقع.');
+            return;
+        }
+        if (btn) { btn.disabled = true; btn.textContent = 'بنجيب موقعك…'; }
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            state.geo = { lat: pos.coords.latitude, lng: pos.coords.longitude, label: '' };
+            state.city = 'geo';
+            store('pray.geo', JSON.stringify(state.geo));
+            store('pray.city', 'geo');
+            renderPrayer();
+        }, function () {
+            if (btn) { btn.disabled = false; btn.textContent = 'استخدم موقعي (GPS)'; }
+            alert('مقدرناش نجيب موقعك. اختار المدينة من القائمة.');
+        }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+    }
+
+    /* ---------- rendering: adhkar ---------- */
+    var counters = {};
+
+    function renderAdhkar() {
+        var host = byId('view');
+        host.innerHTML = '<p class="loading">بنجهّز الأذكار…</p>';
+        loadAdhkar().then(function (list) {
+            if (state.tab !== 'adhkar') return;
+            var current = null;
+            for (var i = 0; i < list.length; i += 1) if (list[i].id === state.adhkarCat) current = list[i];
+            if (!current) current = list[0];
+            state.adhkarCat = current.id;
+
+            var chips = list.map(function (g) {
+                return '<button type="button" class="chip' + (g.id === current.id ? ' is-on' : '') + '" data-cat="' + esc(g.id) + '">' + esc(g.label) + '</button>';
+            }).join('');
+
+            var cards = current.items.map(function (item, index) {
+                var key = current.id + ':' + index;
+                var left = counters[key] === undefined ? item.count : counters[key];
+                var done = left === 0;
+                return '<div class="dhikr' + (done ? ' done' : '') + '" data-key="' + esc(key) + '">' +
+                    '<p class="dhikr-text">' + esc(item.text) + '</p>' +
+                    '<div class="dhikr-foot"><span class="dhikr-count">' + (item.count === 1 ? 'مرة واحدة' : ar(item.count) + ' مرة') + '</span>' +
+                    '<button type="button" class="btn' + (done ? '' : ' solid') + '" data-tap="' + esc(key) + '" data-count="' + item.count + '">' +
+                    (done ? 'تمّ ✓ ابدأ من جديد' : item.count === 1 ? 'قلتها' : 'اضغط · باقي ' + ar(left)) + '</button></div></div>';
+            }).join('');
+
+            host.innerHTML =
+                '<div class="chips">' + chips + '</div>' + cards +
+                '<p class="src">الأذكار من «حصن المسلم» (أذكار من الكتاب والسنة)، من مجموعة بيانات مفتوحة المصدر: github.com/rn0x/Adhkar-json.</p>';
+        }).catch(function () {
+            if (state.tab !== 'adhkar') return;
+            host.innerHTML = failHtml('الأذكار', 'renderAdhkar');
+        });
+    }
+
+    function failHtml(what, retry) {
+        if (!hasGunzip) {
+            return '<div class="fail"><p>المتصفح اللي بتفتح بيه الصفحة قديم شوية ومش عارف يفتح ' + what + '.</p>' +
+                '<p>افتح اللينك من كروم أو سفاري المحدّث.</p></div>';
+        }
+        return '<div class="fail"><p>مقدرناش نجهّز ' + what + '. يمكن النت قطع.</p>' +
+            '<button type="button" class="btn" data-retry="' + retry + '">جرّب تاني</button></div>';
+    }
+
+    /* ---------- rendering: quran ---------- */
+    function latinDigits(text) {
+        return String(text).replace(/[\u0660-\u0669]/g, function (d) {
+            return String(d.charCodeAt(0) - 0x0660);
+        });
+    }
+
+    function surahMatches(surah, needle) {
+        if (!needle) return true;
+        if (surah.name.indexOf(needle) !== -1) return true;
+        return String(surah.n) === latinDigits(needle).replace(/[^0-9]/g, '');
+    }
+
+    function surahGrid() {
+        var needle = state.query.trim();
+        var grid = '';
+        var shown = 0;
+        for (var i = 0; i < SURAHS.length; i += 1) {
+            var s = SURAHS[i];
+            if (!surahMatches(s, needle)) continue;
+            shown += 1;
+            grid += '<button type="button" class="surah" data-surah="' + s.n + '">' +
+                '<span class="surah-n">' + ar(s.n) + '</span>' +
+                '<span class="surah-name">' + esc(s.name) + '</span>' +
+                '<span class="surah-count">' + ar(s.count) + ' آية</span></button>';
+        }
+        return shown ? grid : '<p class="src">مفيش سورة بالاسم ده.</p>';
+    }
+
+    function renderQuranList() {
+        var host = byId('view');
+        host.innerHTML =
+            '<input class="search" id="q" type="search" inputmode="search" placeholder="دوّر على سورة بالاسم أو الرقم" value="' + esc(state.query) + '">' +
+            '<div class="surahs" id="grid">' + surahGrid() + '</div>' +
+            '<p class="src">النص كامل، ١١٤ سورة، برواية حفص عن عاصم بالرسم العثماني من مشروع تنزيل (tanzil.net) عبر واجهة alquran.cloud.</p>';
+
+        byId('q').addEventListener('input', function (e) {
+            state.query = e.target.value;
+            byId('grid').innerHTML = surahGrid();
+        });
+    }
+
+    function renderSurah(n) {
+        var host = byId('view');
+        var meta = SURAHS[n - 1];
+        var chunkNo = CHUNK_OF[n - 1];
+        state.openSurah = n;
+        store('pray.surah', String(n));
+
+        host.innerHTML =
+            '<div class="reader-bar">' +
+            '<button type="button" class="btn" data-list="1">→ كل السور</button>' +
+            '<div class="reader-nav">' +
+            '<button type="button" class="btn" data-surah="' + (n - 1) + '"' + (n <= 1 ? ' disabled' : '') + '>السابقة</button>' +
+            '<button type="button" class="btn" data-surah="' + (n + 1) + '"' + (n >= 114 ? ' disabled' : '') + '>التالية</button>' +
+            '</div></div>' +
+            '<div class="reader" id="reader">' +
+            '<h2 class="surah-title">سورة ' + esc(meta.name) + '</h2>' +
+            '<p class="surah-meta">' + (meta.meccan ? 'مكية' : 'مدنية') + ' · ' + ar(meta.count) + ' آية</p>' +
+            (n === 1 || n === 9 ? '' : '<p class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>') +
+            '<p class="loading" id="reading">بنجهّز السورة…</p>' +
+            '</div>' +
+            '<p class="src">نص المصحف برواية حفص بالرسم العثماني، من مشروع تنزيل (tanzil.net) عبر واجهة alquran.cloud.</p>';
+
+        window.scrollTo(0, 0);
+        loadChunk(chunkNo).then(function (data) {
+            if (state.openSurah !== n) return;
+            var ayahs = data[n];
+            var el = byId('reading');
+            if (!el) return;
+            if (!ayahs) { el.outerHTML = '<div class="fail"><p>مفيش نص للسورة دي.</p></div>'; return; }
+            var html = '';
+            for (var i = 0; i < ayahs.length; i += 1) {
+                html += esc(ayahs[i]) + ' <span class="ayah-n">' + ar(i + 1) + '</span> ';
+            }
+            el.outerHTML = '<p class="quran-text">' + html + '</p>';
+            prefetchNeighbours(n);
+        }).catch(function () {
+            if (state.openSurah !== n) return;
+            var el = byId('reading');
+            if (el) el.outerHTML = failHtml('السورة', 'surah:' + n);
+        });
+    }
+
+    function prefetchNeighbours(n) {
+        var slow = false;
+        try {
+            var c = navigator.connection;
+            if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) slow = true;
+        } catch (e) { /* ignore */ }
+        if (slow) return;
+        [n - 1, n + 1].forEach(function (other) {
+            if (other < 1 || other > 114) return;
+            var c = CHUNK_OF[other - 1];
+            if (chunks[c]) return;
+            setTimeout(function () { loadChunk(c).catch(function () {}); }, 600);
+        });
+    }
+
+    /* ---------- routing ---------- */
+    var TABS = [
+        { v: 'prayer', label: 'مواعيد الصلاة' },
+        { v: 'adhkar', label: 'الأذكار' },
+        { v: 'quran', label: 'القرآن' }
+    ];
+
+    function setTabs() {
+        var html = '';
+        for (var i = 0; i < TABS.length; i += 1) {
+            html += '<button type="button" role="tab" aria-selected="' + (state.tab === TABS[i].v) + '" class="tab' + (state.tab === TABS[i].v ? ' is-on' : '') + '" data-tab="' + TABS[i].v + '">' + TABS[i].label + '</button>';
+        }
+        byId('tabs').innerHTML = html;
+    }
+
+    function go(hash, push) {
+        var parts = (hash || '').replace(/^#/, '').split('/');
+        var tab = parts[0] || 'prayer';
+        if (tab !== 'prayer' && tab !== 'adhkar' && tab !== 'quran') tab = 'prayer';
+        state.tab = tab;
+        var surah = +parts[1] || 0;
+        if (tab === 'quran' && surah >= 1 && surah <= 114) state.openSurah = surah;
+        else state.openSurah = 0;
+        if (push) {
+            try { history.replaceState(null, '', '#' + tab + (state.openSurah ? '/' + state.openSurah : '')); } catch (e) { /* file:// */ }
+        }
+        setTabs();
+        if (tab === 'prayer') { clearInterval(nextTimer); renderPrayer(); }
+        else if (tab === 'adhkar') renderAdhkar();
+        else if (state.openSurah) renderSurah(state.openSurah);
+        else renderQuranList();
+    }
+
+    document.addEventListener('click', function (e) {
+        var t = e.target.closest ? e.target.closest('[data-tab],[data-surah],[data-cat],[data-tap],[data-list],[data-retry]') : null;
+        if (!t) return;
+        if (t.hasAttribute('data-tab')) { go('#' + t.getAttribute('data-tab'), true); window.scrollTo(0, 0); return; }
+        if (t.hasAttribute('data-surah')) {
+            var n = +t.getAttribute('data-surah');
+            if (n >= 1 && n <= 114) { state.openSurah = n; go('#quran/' + n, true); }
+            return;
+        }
+        if (t.hasAttribute('data-list')) { state.openSurah = 0; go('#quran', true); window.scrollTo(0, 0); return; }
+        if (t.hasAttribute('data-cat')) { state.adhkarCat = t.getAttribute('data-cat'); renderAdhkar(); return; }
+        if (t.hasAttribute('data-tap')) {
+            var key = t.getAttribute('data-tap');
+            var count = +t.getAttribute('data-count');
+            var left = counters[key] === undefined ? count : counters[key];
+            counters[key] = left === 0 ? count : left - 1;
+            var card = t.parentNode.parentNode;
+            var done = counters[key] === 0;
+            card.className = 'dhikr' + (done ? ' done' : '');
+            card.querySelector('.dhikr-count').textContent = count === 1 ? 'مرة واحدة' : ar(count) + ' مرة';
+            t.textContent = done ? 'تمّ ✓ ابدأ من جديد' : count === 1 ? 'قلتها' : 'اضغط · باقي ' + ar(counters[key]);
+            t.className = 'btn' + (done ? '' : ' solid');
+            return;
+        }
+        if (t.hasAttribute('data-retry')) {
+            var what = t.getAttribute('data-retry');
+            if (what.indexOf('surah:') === 0) renderSurah(+what.split(':')[1]);
+            else if (what === 'renderAdhkar') renderAdhkar();
+            return;
+        }
+    });
+
+    window.addEventListener('hashchange', function () { go(location.hash, false); });
+
+    /* ---------- boot ---------- */
+    go(location.hash, false);
+
+    // Warm the first Quran chunk once the page is idle, so the first surah opens fast.
+    function warm() {
+        var slow = false;
+        try {
+            var c = navigator.connection;
+            if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) slow = true;
+        } catch (e) { /* ignore */ }
+        if (slow) return;
+        var last = +read('pray.surah') || 1;
+        loadChunk(CHUNK_OF[last - 1]).catch(function () {});
+    }
+    if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 4000 });
+    else setTimeout(warm, 2500);
+
+}());
+
+</script>
+</body>
+</html>
