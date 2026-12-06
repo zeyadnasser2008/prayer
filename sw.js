@@ -1,5 +1,5 @@
-var CACHE = 'prayer-v2';
-var FILES = ['./', './index.html', './manifest.webmanifest', './alerts.js', './quran-part1.json', './quran-part2.json'];
+var CACHE = 'prayer-v3';
+var FILES = ['./', './index.html', './manifest.webmanifest', './alerts.js', './quran-part1.json', './quran-part2.json', './reciters.json'];
 self.addEventListener('install', function (e) {
     e.waitUntil(caches.open(CACHE).then(function (c) {
         return Promise.all(FILES.map(function (f) { return c.add(f).catch(function () {}); }));
@@ -15,11 +15,25 @@ self.addEventListener('fetch', function (e) {
     if (req.method !== 'GET') return;
     var url = new URL(req.url);
     if (url.origin !== location.origin) return;
+    // Pages are fetched fresh so a new version shows on the first reload; the
+    // cached copy is the offline fallback.
+    if (req.mode === 'navigate') {
+        e.respondWith(fetch(req).then(function (res) {
+            if (res && res.ok) {
+                var copy = res.clone();
+                caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+            }
+            return res;
+        }).catch(function () {
+            return caches.match('./index.html').then(function (hit) { return hit || caches.match('./'); });
+        }));
+        return;
+    }
     e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
         var net = fetch(req).then(function (res) {
             if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
             return res;
-        }).catch(function () { return hit || (req.mode === 'navigate' ? caches.match('./index.html') : undefined); });
+        }).catch(function () { return hit; });
         return hit || net;
     }));
 });
