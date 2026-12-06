@@ -426,6 +426,20 @@ body {
 }
 .tafsir-lbl { margin-inline-end: 6px; font-size: 12px; font-weight: 700; color: var(--gold); }
 .reader.no-tafsir .tafsir { display: none; }
+.net-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 12px auto 0;
+    padding: 4px 14px;
+    border: 1px solid var(--gold-2);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.72);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+}
+.net-chip[hidden] { display: none; }
 
 /* ---------- states ---------- */
 .loading { margin: 22px 0; text-align: center; font-size: 15px; color: var(--green-2); }
@@ -459,6 +473,7 @@ footer bdi {
         <p class="hero-by">تصميم</p>
         <p class="hero-name">Zeyadnasser</p>
         <span class="hero-line" aria-hidden="true"></span>
+        <span class="net-chip" id="netChip" hidden>بدون نت · شغال عادي</span>
     </header>
     <div class="tabs" id="tabs" role="tablist"></div>
     <main id="view"></main>
@@ -466,9 +481,10 @@ footer bdi {
 </div>
 <noscript><p style="text-align:center;margin:24px">الصفحة محتاجة JavaScript عشان تشتغل.</p></noscript>
 <script>
-/* Prayer times, adhkar and Quran. Plain JavaScript, no libraries. Network calls
-   only for the local Quran chunks, the recitation audio (mp3quran.net) and the
-   tafsir text (api.alquran.cloud). */
+/* Prayer times, adhkar and Quran. Plain JavaScript, no libraries. Everything runs
+   on the device: prayer times are computed here, adhkar, Quran text and the
+   الميسر/الجلالين tafsir ship with the app, and the recitation audio is kept after
+   the first listen. Only الوسيط/البغوي tafsir still needs the network once. */
 (function () {
     'use strict';
 
@@ -711,8 +727,8 @@ footer bdi {
     var TAFSIRS = [
         { id: 'ar.muyassar', label: 'الميسر' },
         { id: 'ar.jalalayn', label: 'الجلالين' },
-        { id: 'ar.waseet', label: 'الوسيط' },
-        { id: 'ar.baghawi', label: 'البغوي' }
+        { id: 'ar.waseet', label: 'الوسيط · نت' },
+        { id: 'ar.baghawi', label: 'البغوي · نت' }
     ];
 
     function loadReciters() {
@@ -770,6 +786,12 @@ footer bdi {
             return;
         }
         setPlayerNote('السورة كاملة بصوت ' + reciterName(rec) + ' · التلاوات من mp3quran.net');
+        var url = rec.s + pad3(n) + '.mp3';
+        audioIsSaved(url).then(function (saved) {
+            if (!saved || state.openSurah !== n) return;
+            if (audioCacheState[new URL(url, location.href).href] === 'caching') return;
+            setPlayerNote('السورة كاملة بصوت ' + reciterName(rec) + ' · محفوظة، بتشتغل من غير نت.');
+        });
     }
 
     function fillReciters() {
@@ -861,10 +883,60 @@ footer bdi {
         var url = rec.s + pad3(n) + '.mp3';
         if (a.getAttribute('src') !== url) a.setAttribute('src', url);
         var started = a.play();
+        cacheAudioOnce(url);
         if (started && started.catch) {
             started.catch(function () { setPlayerNote('المتصفح وقف التشغيل. دوس اسمع تاني.'); });
         }
         updatePlayerUi();
+    }
+
+    /* ---------- تلاوة من غير نت: السورة بتتحفظ بعد ما تشغّلها ---------- */
+    var AUDIO_CACHE = 'prayer-audio';
+    var audioCacheState = {};
+
+    function audioIsSaved(url) {
+        if (!('caches' in window)) return Promise.resolve(false);
+        var key = new URL(url, location.href).href;
+        return caches.open(AUDIO_CACHE).then(function (c) { return c.match(key); }).then(function (hit) {
+            return !!hit;
+        }).catch(function () { return false; });
+    }
+
+    function cacheAudioOnce(url) {
+        if (!('caches' in window) || navigator.onLine === false) return;
+        try {
+            var c = navigator.connection;
+            if (c && c.saveData) return;
+        } catch (err) { /* ignore */ }
+        var key = new URL(url, location.href).href;
+        if (audioCacheState[key]) return;
+        audioCacheState[key] = 'check';
+        fetch(key, { method: 'HEAD' }).then(function (res) {
+            var len = +(res.headers.get('content-length') || 0);
+            if (len && len > 25 * 1024 * 1024) {
+                audioCacheState[key] = 'big';
+                setPlayerNote('السورة دي حوالي ' + Math.round(len / 1048576) + ' ميجا، كبيرة على الحفظ. هتشتغل وانت متصل بس.');
+                return null;
+            }
+            audioCacheState[key] = 'caching';
+            setPlayerNote('بنحفظ السورة عشان تشتغل من غير نت…');
+            return fetch(key).then(function (r) {
+                if (!r || !r.ok) throw new Error('http ' + (r && r.status));
+                return caches.open(AUDIO_CACHE).then(function (cache) { return cache.put(key, r); });
+            }).then(function () {
+                audioCacheState[key] = 'done';
+                setPlayerNote('السورة اتحفظت، هتشتغل من غير نت.');
+            });
+        }).catch(function () {
+            audioCacheState[key] = 'fail';
+            setPlayerNote('مقدرناش نحفظ السورة. جرّب تاني وانت متصل.');
+        });
+    }
+
+    function netChip() {
+        var chip = byId('netChip');
+        if (!chip) return;
+        chip.hidden = navigator.onLine !== false;
     }
 
     function seekTo(e) {
@@ -886,9 +958,53 @@ footer bdi {
         return html;
     }
 
+    /* الميسر والجلالين محفوظين جوه التطبيق، فبيشتغلوا من غير نت من أول مرة.
+       الوسيط والبغوي حجمهم كبير، فبيتجابوا أول مرة من النت والخدمة بتخزنهم بعدها. */
+    var BUNDLED_TAFSIR = { 'ar.muyassar': 1, 'ar.jalalayn': 1 };
+    var tafsirBundle = null;
+    var tafsirBundleWait = null;
+
+    function tafsirLabel(id) {
+        for (var i = 0; i < TAFSIRS.length; i += 1) if (TAFSIRS[i].id === id) return TAFSIRS[i].label;
+        return id;
+    }
+
+    function loadTafsirBundle() {
+        if (tafsirBundle) return Promise.resolve(tafsirBundle);
+        if (tafsirBundleWait) return tafsirBundleWait;
+        tafsirBundleWait = fetch('tafsir.json').then(function (res) {
+            if (!res.ok) throw new Error('http ' + res.status);
+            return res.json();
+        }).then(function (body) {
+            var ids = [];
+            for (var k in body) if (Object.prototype.hasOwnProperty.call(body, k)) ids.push(k);
+            return Promise.all(ids.map(function (id) {
+                return gunzipB64(body[id]).then(function (text) { return [id, JSON.parse(text)]; });
+            }));
+        }).then(function (pairs) {
+            var all = {};
+            for (var i = 0; i < pairs.length; i += 1) all[pairs[i][0]] = pairs[i][1];
+            tafsirBundle = all;
+            return all;
+        }).catch(function (err) {
+            tafsirBundleWait = null;
+            throw err;
+        });
+        return tafsirBundleWait;
+    }
+
     function loadTafsir(n, edition) {
         var key = edition + ':' + n;
         if (tafsirCache[key]) return Promise.resolve(tafsirCache[key]);
+        if (BUNDLED_TAFSIR[edition]) {
+            return loadTafsirBundle().then(function (all) {
+                var book = all[edition] || {};
+                var list = book[n] || book[String(n)];
+                if (!list || !list.length) throw new Error('missing ' + key);
+                tafsirCache[key] = list;
+                return list;
+            });
+        }
         var url = 'https://api.alquran.cloud/v1/surah/' + n + '/' + edition;
         return fetch(url).then(function (res) {
             if (!res.ok) throw new Error('http ' + res.status);
@@ -927,7 +1043,10 @@ footer bdi {
         }).catch(function () {
             if (state.openSurah !== n) return;
             var box = byId('tafsirFail');
-            if (box) box.innerHTML = '<div class="fail"><p>مقدرناش نجيب التفسير. يمكن النت قطع.</p><button type="button" class="btn" data-tafsir-retry="1">جرّب تاني</button></div>';
+            var why = navigator.onLine === false
+                ? 'تفسير «' + tafsirLabel(state.tafsir) + '» محتاج نت أول مرة. اختار «الميسر» أو «الجلالين»، دول محفوظين جوه التطبيق وبيشتغلوا من غير نت.'
+                : 'مقدرناش نفتح التفسير. جرّب تاني.';
+            if (box) box.innerHTML = '<div class="fail"><p>' + esc(why) + '</p><button type="button" class="btn" data-tafsir-retry="1">جرّب تاني</button></div>';
         });
     }
 
@@ -1183,7 +1302,7 @@ footer bdi {
             '<div id="tafsirFail"></div>' +
             '<p class="loading" id="reading">بنجهّز السورة…</p>' +
             '</div>' +
-            '<p class="src">نص المصحف برواية حفص بالرسم العثماني، من مشروع تنزيل (tanzil.net) عبر واجهة alquran.cloud. التلاوات من mp3quran.net، والتفسير من alquran.cloud.</p>';
+            '<p class="src">نص المصحف برواية حفص بالرسم العثماني، من مشروع تنزيل (tanzil.net) عبر واجهة alquran.cloud. التلاوات من mp3quran.net. التفسير: الميسر والجلالين محفوظين جوه التطبيق، والوسيط والبغوي من alquran.cloud.</p>';
 
         window.scrollTo(0, 0);
         fillReciters();
@@ -1326,6 +1445,10 @@ footer bdi {
     }
     publishTimes();
     setInterval(publishTimes, 60000);
+
+    window.addEventListener('online', netChip);
+    window.addEventListener('offline', netChip);
+    netChip();
 
     go(location.hash, false);
 
