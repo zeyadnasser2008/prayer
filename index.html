@@ -401,6 +401,7 @@ body {
 }
 .ptime { flex: none; font-size: 12px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .player-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink-3); }
+.save-btn { width: 100%; margin-top: 10px; min-height: 40px; font-size: 13px; }
 .tafsir-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .tafsir-bar .lbl { flex: none; font-size: 13px; font-weight: 700; color: var(--green); }
 .tafsir-bar .btn { flex: none; }
@@ -780,17 +781,28 @@ footer bdi {
     function updatePlayerNote() {
         var rec = findReciter(state.reciter);
         var n = state.openSurah;
+        var btn = byId('saveBtn');
+        if (btn) btn.hidden = true;
         if (!rec) { setPlayerNote('اختار الشيخ من القايمة، وبعدين اضغط اسمع.'); return; }
         if (!reciterHas(rec, n)) {
             setPlayerNote('الشيخ ' + reciterName(rec) + ' مش عنده سورة ' + SURAHS[n - 1].name + '، اختار شيخ تاني.');
             return;
         }
-        setPlayerNote('السورة كاملة بصوت ' + reciterName(rec) + ' · التلاوات من mp3quran.net');
         var url = rec.s + pad3(n) + '.mp3';
+        setPlayerNote('السورة كاملة بصوت ' + reciterName(rec) + ' · التلاوات من mp3quran.net');
         audioIsSaved(url).then(function (saved) {
-            if (!saved || state.openSurah !== n) return;
-            if (audioCacheState[new URL(url, location.href).href] === 'caching') return;
-            setPlayerNote('السورة كاملة بصوت ' + reciterName(rec) + ' · محفوظة، بتشتغل من غير نت.');
+            if (state.openSurah !== n) return;
+            if (saved) {
+                setPlayerNote('السورة كاملة بصوت ' + reciterName(rec) + ' · محفوظة، بتشتغل من غير نت.');
+                return;
+            }
+            if (audioCacheState[audioKey(url)] === 'caching') return;
+            var b = byId('saveBtn');
+            if (b && navigator.onLine !== false) {
+                b.hidden = false;
+                b.disabled = false;
+                b.textContent = '⤓ حفظ السورة للاستخدام من غير نت';
+            }
         });
     }
 
@@ -846,6 +858,19 @@ footer bdi {
         audio.addEventListener('ended', updatePlayerUi);
         audio.addEventListener('error', function () {
             if (!audio.getAttribute('src')) return;
+            // لو النسخة المحفوظة بايظة، نجرب نجيبها من النت.
+            if (audioBlobUrl && navigator.onLine !== false && currentAudioKey) {
+                var netUrl = currentAudioKey;
+                releaseBlob();
+                setPlayerNote('النسخة المحفوظة مش شغالة، بنجيبها من النت…');
+                audio.setAttribute('src', netUrl);
+                startPlayback(audio);
+                return;
+            }
+            if (navigator.onLine === false) {
+                setPlayerNote('السورة دي مش محفوظة على الموبايل، ومحتاجة نت مرة واحدة عشان تتحفظ وتشتغل بعدها من غير نت.');
+                return;
+            }
             setPlayerNote('مش قادر أشغّل التلاوة دي. جرّب شيخ تاني.');
         });
         return audio;
@@ -856,6 +881,8 @@ footer bdi {
         try { audio.pause(); } catch (e) { /* ignore */ }
         audio.removeAttribute('src');
         try { audio.load(); } catch (e) { /* ignore */ }
+        currentAudioKey = '';
+        releaseBlob();
         updatePlayerUi();
     }
 
@@ -881,56 +908,127 @@ footer bdi {
         if (!rec) { setPlayerNote('اختار الشيخ الأول من القايمة.'); return; }
         if (!reciterHas(rec, n)) { updatePlayerNote(); return; }
         var url = rec.s + pad3(n) + '.mp3';
-        if (a.getAttribute('src') !== url) a.setAttribute('src', url);
-        var started = a.play();
-        cacheAudioOnce(url);
-        if (started && started.catch) {
-            started.catch(function () { setPlayerNote('المتصفح وقف التشغيل. دوس اسمع تاني.'); });
+        var key = audioKey(url);
+        if (currentAudioKey === key && a.getAttribute('src')) { startPlayback(a); return; }
+        currentAudioKey = key;
+        setPlayerNote('بنجهّز التلاوة…');
+        savedBlobUrl(key).then(function (blobUrl) {
+            if (currentAudioKey !== key) {
+                if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (e) { /* ignore */ } }
+                return;
+            }
+            if (blobUrl) {
+                releaseBlob();
+                audioBlobUrl = blobUrl;
+                a.setAttribute('src', blobUrl);
+                setPlayerNote('السورة كاملة بصوت ' + reciterName(rec) + ' · محفوظة، بتشتغل من غير نت.');
+                startPlayback(a);
+                return;
+            }
+            if (navigator.onLine === false) {
+                currentAudioKey = '';
+                setPlayerNote('السورة دي مش محفوظة على الموبايل، ومحتاجة نت مرة واحدة عشان تتحفظ وتشتغل بعدها من غير نت.');
+                return;
+            }
+            a.setAttribute('src', url);
+            setPlayerNote('بنحمّل السورة… أول ما تشتغل هتتحفظ لوحدها عشان تشتغل من غير نت.');
+            startPlayback(a);
+            saveAudio(url, false);
+        });
+    }
+
+    /* ---------- تلاوة من غير نت: السورة بتتحفظ وبعدها بتشتغل من الكاش ---------- */
+    var AUDIO_CACHE = 'prayer-audio';
+    var AUDIO_LIMIT = 25 * 1024 * 1024;
+    var audioCacheState = {};
+    var currentAudioKey = '';
+    var audioBlobUrl = '';
+
+    function audioKey(url) { return new URL(url, location.href).href; }
+
+    function releaseBlob() {
+        if (!audioBlobUrl) return;
+        try { URL.revokeObjectURL(audioBlobUrl); } catch (e) { /* ignore */ }
+        audioBlobUrl = '';
+    }
+
+    function startPlayback(a) {
+        var p = a.play();
+        if (p && p.catch) {
+            p.catch(function () { setPlayerNote('المتصفح وقف التشغيل. دوس اسمع تاني.'); });
         }
         updatePlayerUi();
     }
 
-    /* ---------- تلاوة من غير نت: السورة بتتحفظ بعد ما تشغّلها ---------- */
-    var AUDIO_CACHE = 'prayer-audio';
-    var audioCacheState = {};
+    function savedBlobUrl(key) {
+        if (!('caches' in window)) return Promise.resolve('');
+        return caches.open(AUDIO_CACHE).then(function (c) { return c.match(key); }).then(function (hit) {
+            if (!hit) return '';
+            return hit.blob().then(function (b) { return URL.createObjectURL(b); });
+        }).catch(function () { return ''; });
+    }
 
     function audioIsSaved(url) {
         if (!('caches' in window)) return Promise.resolve(false);
-        var key = new URL(url, location.href).href;
-        return caches.open(AUDIO_CACHE).then(function (c) { return c.match(key); }).then(function (hit) {
+        return caches.open(AUDIO_CACHE).then(function (c) { return c.match(audioKey(url)); }).then(function (hit) {
             return !!hit;
         }).catch(function () { return false; });
     }
 
-    function cacheAudioOnce(url) {
-        if (!('caches' in window) || navigator.onLine === false) return;
+    // طلب واحد بس: لو الملف أكبر من الحد بنلغي التحميل من غير ما نستهلك باقي البيانات.
+    function saveAudio(url, manual) {
+        if (!('caches' in window)) return;
+        var key = audioKey(url);
+        var st = audioCacheState[key];
+        if (st === 'caching' || st === 'done' || st === 'big') return;
+        if (navigator.onLine === false) {
+            if (manual) setPlayerNote('محتاج نت مرة واحدة عشان نحفظ السورة.');
+            return;
+        }
         try {
-            var c = navigator.connection;
-            if (c && c.saveData) return;
+            var conn = navigator.connection;
+            if (conn && conn.saveData) {
+                if (manual) setPlayerNote('ميزة توفير البيانات شغالة، اقفلها عشان نقدر نحفظ السورة.');
+                return;
+            }
         } catch (err) { /* ignore */ }
-        var key = new URL(url, location.href).href;
-        if (audioCacheState[key]) return;
-        audioCacheState[key] = 'check';
-        fetch(key, { method: 'HEAD' }).then(function (res) {
-            var len = +(res.headers.get('content-length') || 0);
-            if (len && len > 25 * 1024 * 1024) {
+        audioCacheState[key] = 'caching';
+        if (manual) setPlayerNote('بنحفظ السورة عشان تشتغل من غير نت…');
+        fetch(key, { mode: 'cors' }).then(function (r) {
+            if (!r || !r.ok) throw new Error('http ' + (r && r.status));
+            var len = +(r.headers.get('content-length') || 0);
+            if (len > AUDIO_LIMIT) {
                 audioCacheState[key] = 'big';
-                setPlayerNote('السورة دي حوالي ' + Math.round(len / 1048576) + ' ميجا، كبيرة على الحفظ. هتشتغل وانت متصل بس.');
+                if (r.body && r.body.cancel) { try { r.body.cancel(); } catch (e) { /* ignore */ } }
+                if (currentAudioKey === key) {
+                    setPlayerNote('السورة دي حوالي ' + Math.round(len / 1048576) + ' ميجا، كبيرة على الحفظ. هتشتغل وانت متصل بس.');
+                }
                 return null;
             }
-            audioCacheState[key] = 'caching';
-            setPlayerNote('بنحفظ السورة عشان تشتغل من غير نت…');
-            return fetch(key).then(function (r) {
-                if (!r || !r.ok) throw new Error('http ' + (r && r.status));
-                return caches.open(AUDIO_CACHE).then(function (cache) { return cache.put(key, r); });
+            return caches.open(AUDIO_CACHE).then(function (cache) {
+                return cache.put(key, r);
             }).then(function () {
                 audioCacheState[key] = 'done';
-                setPlayerNote('السورة اتحفظت، هتشتغل من غير نت.');
+                var b = byId('saveBtn');
+                if (b) b.hidden = true;
+                if (currentAudioKey === key) setPlayerNote('السورة اتحفظت، هتشتغل من غير نت.');
             });
         }).catch(function () {
             audioCacheState[key] = 'fail';
-            setPlayerNote('مقدرناش نحفظ السورة. جرّب تاني وانت متصل.');
+            if (currentAudioKey === key) setPlayerNote('مقدرناش نحفظ السورة. هتشتغل وانت متصل بس.');
+            var b = byId('saveBtn');
+            if (b && currentAudioKey === key) { b.hidden = false; b.textContent = '⤓ جرّب تحفظ السورة تاني'; }
         });
+    }
+
+    function saveCurrentSurah() {
+        var rec = findReciter(state.reciter);
+        var n = state.openSurah;
+        if (!rec || !reciterHas(rec, n)) { updatePlayerNote(); return; }
+        var btn = byId('saveBtn');
+        if (btn) { btn.disabled = true; btn.textContent = 'بنحفظ…'; }
+        audioCacheState[audioKey(rec.s + pad3(n) + '.mp3')] = '';
+        saveAudio(rec.s + pad3(n) + '.mp3', true);
     }
 
     function netChip() {
@@ -1083,6 +1181,7 @@ footer bdi {
             '<span class="ptime" id="ptime">٠:٠٠</span>' +
             '</div>' +
             '<p class="player-note" id="pnote">بنجهّز قايمة الشيوخ…</p>' +
+            '<button type="button" class="btn save-btn" id="saveBtn" data-save="1" hidden>⤓ حفظ السورة للاستخدام من غير نت</button>' +
             '</div>';
     }
 
@@ -1374,7 +1473,7 @@ footer bdi {
     }
 
     document.addEventListener('click', function (e) {
-        var t = e.target.closest ? e.target.closest('[data-tab],[data-surah],[data-cat],[data-tap],[data-list],[data-retry],[data-play],[data-seek],[data-tafsir-toggle],[data-tafsir-retry]') : null;
+        var t = e.target.closest ? e.target.closest('[data-tab],[data-surah],[data-cat],[data-tap],[data-list],[data-retry],[data-play],[data-seek],[data-tafsir-toggle],[data-tafsir-retry],[data-save]') : null;
         if (!t) return;
         if (t.hasAttribute('data-tab')) { go('#' + t.getAttribute('data-tab'), true); window.scrollTo(0, 0); return; }
         if (t.hasAttribute('data-surah')) {
@@ -1398,6 +1497,7 @@ footer bdi {
             return;
         }
         if (t.hasAttribute('data-play')) { togglePlay(); return; }
+        if (t.hasAttribute('data-save')) { saveCurrentSurah(); return; }
         if (t.hasAttribute('data-seek')) { seekTo(e); return; }
         if (t.hasAttribute('data-tafsir-toggle')) { toggleTafsir(); return; }
         if (t.hasAttribute('data-tafsir-retry')) { ensureTafsir(state.openSurah); return; }
