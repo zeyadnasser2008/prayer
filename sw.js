@@ -1,4 +1,4 @@
-var CACHE = 'prayer-v4';
+var CACHE = 'prayer-v5';
 var AUDIO = 'prayer-audio';   // التلاوات اللي اتسمعت بتتحفظ هنا
 var NET = 'prayer-net';       // تفسير الوسيط والبغوي بيتحفظ أول ما يفتح
 var FILES = [
@@ -28,7 +28,6 @@ self.addEventListener('activate', function (e) {
     }).then(function () { return self.clients.claim(); }));
 });
 
-function isAudio(url) { return /(^|\.)mp3quran\.net$/i.test(url.hostname); }
 function isTafsirApi(url) { return /(^|\.)alquran\.cloud$/i.test(url.hostname); }
 
 self.addEventListener('fetch', function (e) {
@@ -36,14 +35,8 @@ self.addEventListener('fetch', function (e) {
     if (req.method !== 'GET') return;
     var url = new URL(req.url);
 
-    // التلاوات: لو السورة محفوظة نشغّلها من الكاش من غير نت، وإلا نجيبها من النت عادي.
-    if (isAudio(url)) {
-        var akey = url.origin + url.pathname;
-        e.respondWith(caches.open(AUDIO).then(function (c) {
-            return c.match(akey).then(function (hit) { return hit || fetch(req); });
-        }));
-        return;
-    }
+    // التلاوات مش بتعدّي من هنا خلاص: التطبيق نفسه بيشغّل السورة المحفوظة من الكاش،
+    // وغير المحفوظة بتيجي من النت مباشرة عشان تبتدي بسرعة وتدعم التقديم.
 
     // تفسير الوسيط والبغوي: أول فتح من النت، وبعد كده من الكاش.
     if (isTafsirApi(url)) {
