@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f4d42">
 <meta name="color-scheme" content="light">
-<title>مواعيد الصلاة والأذكار والقرآن — تصميم Zeyadnasser</title>
-<meta name="description" content="مواعيد الصلاة في مصر، أذكار حصن المسلم، والقرآن الكريم كامل. تصميم Zeyadnasser.">
+<title>مواعيد الصلاة والأذكار والقرآن والتلاوات — تصميم Zeyadnasser</title>
+<meta name="description" content="مواعيد الصلاة في مصر، أذكار حصن المسلم، والقرآن الكريم كامل بالتلاوات والتفسير. تصميم Zeyadnasser.">
 <meta property="og:title" content="مواعيد الصلاة والأذكار والقرآن — تصميم Zeyadnasser">
 <meta property="og:description" content="مواعيد الصلاة في مصر، الأذكار، والقرآن الكريم كامل.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -358,6 +358,75 @@ body {
     color: var(--gold);
 }
 
+/* ---------- recitations: player + tafsir ---------- */
+.player {
+    padding: 12px 14px 14px;
+    margin-bottom: 12px;
+    border: 1px solid rgb(15 77 66 / 0.18);
+    border-radius: 16px;
+    background: var(--mint-2);
+}
+.player-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.player-title { flex: none; font-size: 13px; font-weight: 700; color: var(--green); }
+.picker {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 10px;
+    border: 1px solid rgb(15 77 66 / 0.22);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green);
+}
+.player-row { display: flex; align-items: center; gap: 10px; }
+.player-row .btn { flex: none; min-width: 92px; }
+.bar {
+    position: relative;
+    flex: 1;
+    height: 10px;
+    border-radius: 999px;
+    background: #dbe6d6;
+    cursor: pointer;
+    overflow: hidden;
+}
+.bar-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--green-3), var(--green));
+    transition: width 0.2s linear;
+}
+.ptime { flex: none; font-size: 12px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.player-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink-3); }
+.tafsir-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.tafsir-bar .lbl { flex: none; font-size: 13px; font-weight: 700; color: var(--green); }
+.tafsir-bar .btn { flex: none; }
+.ayah { padding: 10px 0 12px; border-bottom: 1px dashed rgb(15 77 66 / 0.14); }
+.ayah:last-child { border-bottom: 0; }
+.ayah-text {
+    margin: 0;
+    font-family: var(--naskh);
+    font-size: 24px;
+    line-height: 2.1;
+    text-align: justify;
+    color: var(--ink);
+}
+.tafsir {
+    margin: 8px 0 0;
+    padding: 9px 12px;
+    border-inline-start: 3px solid var(--gold-2);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.65);
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--ink-2);
+}
+.tafsir-lbl { margin-inline-end: 6px; font-size: 12px; font-weight: 700; color: var(--gold); }
+.reader.no-tafsir .tafsir { display: none; }
+
 /* ---------- states ---------- */
 .loading { margin: 22px 0; text-align: center; font-size: 15px; color: var(--green-2); }
 .fail {
@@ -397,8 +466,9 @@ footer bdi {
 </div>
 <noscript><p style="text-align:center;margin:24px">الصفحة محتاجة JavaScript عشان تشتغل.</p></noscript>
 <script>
-/* Prayer times, adhkar and Quran. Plain JavaScript, no libraries, no network calls
-   except the local Quran chunks and the two fonts. */
+/* Prayer times, adhkar and Quran. Plain JavaScript, no libraries. Network calls
+   only for the local Quran chunks, the recitation audio (mp3quran.net) and the
+   tafsir text (api.alquran.cloud). */
 (function () {
     'use strict';
 
@@ -579,7 +649,10 @@ footer bdi {
         geo: null,
         openSurah: 0,
         adhkarCat: '',
-        query: ''
+        query: '',
+        reciter: read('pray.reciter') || '',
+        tafsir: read('pray.tafsir') || 'ar.muyassar',
+        showTafsir: read('pray.tafsirOn') !== 'off'
     };
     try { state.geo = JSON.parse(read('pray.geo') || 'null'); } catch (e) { state.geo = null; }
     if (state.geo && (typeof state.geo.lat !== 'number' || typeof state.geo.lng !== 'number')) state.geo = null;
@@ -628,6 +701,270 @@ footer bdi {
                 throw err;
             });
         return chunkWaiters[n];
+    }
+
+    /* ---------- recitations: reciter list, player, tafsir ---------- */
+    var RECITERS = null;
+    var reciterWaiters = null;
+    var tafsirCache = {};
+    var audio = null;
+    var TAFSIRS = [
+        { id: 'ar.muyassar', label: 'الميسر' },
+        { id: 'ar.jalalayn', label: 'الجلالين' },
+        { id: 'ar.waseet', label: 'الوسيط' },
+        { id: 'ar.baghawi', label: 'البغوي' }
+    ];
+
+    function loadReciters() {
+        if (RECITERS) return Promise.resolve(RECITERS);
+        if (reciterWaiters) return reciterWaiters;
+        reciterWaiters = fetch('reciters.json')
+            .then(function (res) {
+                if (!res.ok) throw new Error('http ' + res.status);
+                return res.json();
+            })
+            .then(function (body) {
+                var list = (body && body.reciters) || [];
+                for (var i = 0; i < list.length; i += 1) {
+                    if (!list[i].l) { list[i].all = true; }
+                    else {
+                        var set = {};
+                        for (var j = 0; j < list[i].l.length; j += 1) set[list[i].l[j]] = 1;
+                        list[i].set = set;
+                    }
+                }
+                RECITERS = list;
+                return list;
+            })
+            .catch(function (err) { reciterWaiters = null; throw err; });
+        return reciterWaiters;
+    }
+
+    function findReciter(name) {
+        if (!RECITERS || !name) return null;
+        for (var i = 0; i < RECITERS.length; i += 1) if (RECITERS[i].n === name) return RECITERS[i];
+        return null;
+    }
+
+    function reciterHas(rec, n) {
+        if (!rec) return false;
+        if (rec.all) return true;
+        return !!(rec.set && rec.set[n]);
+    }
+
+    function pad3(n) { return ('00' + n).slice(-3); }
+
+    function reciterName(rec) { return String(rec.n).split(' · ')[0]; }
+
+    function setPlayerNote(text) {
+        var note = byId('pnote');
+        if (note) note.textContent = text;
+    }
+
+    function updatePlayerNote() {
+        var rec = findReciter(state.reciter);
+        var n = state.openSurah;
+        if (!rec) { setPlayerNote('اختار الشيخ من القايمة، وبعدين اضغط اسمع.'); return; }
+        if (!reciterHas(rec, n)) {
+            setPlayerNote('الشيخ ' + reciterName(rec) + ' مش عنده سورة ' + SURAHS[n - 1].name + '، اختار شيخ تاني.');
+            return;
+        }
+        setPlayerNote('السورة كاملة بصوت ' + reciterName(rec) + ' · التلاوات من mp3quran.net');
+    }
+
+    function fillReciters() {
+        var sel = byId('reciterSel');
+        if (!sel) return;
+        loadReciters().then(function (list) {
+            var box = byId('reciterSel');
+            if (!box) return;
+            if (!state.reciter) {
+                var pick = '';
+                for (var k = 0; k < list.length; k += 1) {
+                    if (list[k].c === 114 && String(list[k].n).indexOf('مشاري العفاسي') === 0) { pick = list[k].n; break; }
+                }
+                if (!pick) {
+                    for (var m = 0; m < list.length; m += 1) {
+                        if (list[m].c === 114) { pick = list[m].n; break; }
+                    }
+                }
+                state.reciter = pick;
+                if (pick) store('pray.reciter', pick);
+            }
+            var html = '<option value="">اختار الشيخ</option>';
+            for (var i = 0; i < list.length; i += 1) {
+                html += '<option value="' + esc(list[i].n) + '"' + (list[i].n === state.reciter ? ' selected' : '') + '>' + esc(list[i].n) + '</option>';
+            }
+            box.innerHTML = html;
+            box.value = state.reciter;
+            updatePlayerNote();
+            updatePlayerUi();
+        }).catch(function () {
+            setPlayerNote('مقدرناش نحمّل قايمة الشيوخ. يمكن النت قطع، جرّب تحديث الصفحة.');
+        });
+    }
+
+    function fmtTime(sec) {
+        if (!isFinite(sec) || sec < 0) sec = 0;
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function theAudio() {
+        if (audio) return audio;
+        audio = document.createElement('audio');
+        audio.preload = 'none';
+        audio.setAttribute('playsinline', '');
+        document.body.appendChild(audio);
+        audio.addEventListener('timeupdate', updatePlayerUi);
+        audio.addEventListener('durationchange', updatePlayerUi);
+        audio.addEventListener('play', updatePlayerUi);
+        audio.addEventListener('pause', updatePlayerUi);
+        audio.addEventListener('ended', updatePlayerUi);
+        audio.addEventListener('error', function () {
+            if (!audio.getAttribute('src')) return;
+            setPlayerNote('مش قادر أشغّل التلاوة دي. جرّب شيخ تاني.');
+        });
+        return audio;
+    }
+
+    function haltAudio() {
+        if (!audio) return;
+        try { audio.pause(); } catch (e) { /* ignore */ }
+        audio.removeAttribute('src');
+        try { audio.load(); } catch (e) { /* ignore */ }
+        updatePlayerUi();
+    }
+
+    function updatePlayerUi() {
+        var btn = byId('playBtn');
+        var fill = byId('barFill');
+        var time = byId('ptime');
+        var a = audio;
+        var playing = !!(a && a.getAttribute('src') && !a.paused);
+        if (btn) btn.textContent = playing ? '⏸ إيقاف' : '▶ اسمع';
+        if (!fill || !time) return;
+        var dur = a && isFinite(a.duration) ? a.duration : 0;
+        var cur = a && a.currentTime ? a.currentTime : 0;
+        fill.style.width = dur ? Math.min(100, (cur / dur) * 100) + '%' : '0%';
+        time.textContent = dur ? ar(fmtTime(cur)) + ' / ' + ar(fmtTime(dur)) : ar(fmtTime(cur));
+    }
+
+    function togglePlay() {
+        var a = theAudio();
+        if (a.getAttribute('src') && !a.paused) { a.pause(); return; }
+        var rec = findReciter(state.reciter);
+        var n = state.openSurah;
+        if (!rec) { setPlayerNote('اختار الشيخ الأول من القايمة.'); return; }
+        if (!reciterHas(rec, n)) { updatePlayerNote(); return; }
+        var url = rec.s + pad3(n) + '.mp3';
+        if (a.getAttribute('src') !== url) a.setAttribute('src', url);
+        var started = a.play();
+        if (started && started.catch) {
+            started.catch(function () { setPlayerNote('المتصفح وقف التشغيل. دوس اسمع تاني.'); });
+        }
+        updatePlayerUi();
+    }
+
+    function seekTo(e) {
+        var a = audio;
+        var bar = e.target.closest ? e.target.closest('[data-seek]') : null;
+        if (!a || !bar || !isFinite(a.duration) || !a.duration) return;
+        var rect = bar.getBoundingClientRect();
+        var frac = (rect.right - e.clientX) / rect.width;
+        frac = Math.min(1, Math.max(0, frac));
+        a.currentTime = frac * a.duration;
+        updatePlayerUi();
+    }
+
+    function tafsirOptions() {
+        var html = '';
+        for (var i = 0; i < TAFSIRS.length; i += 1) {
+            html += '<option value="' + TAFSIRS[i].id + '"' + (state.tafsir === TAFSIRS[i].id ? ' selected' : '') + '>' + TAFSIRS[i].label + '</option>';
+        }
+        return html;
+    }
+
+    function loadTafsir(n, edition) {
+        var key = edition + ':' + n;
+        if (tafsirCache[key]) return Promise.resolve(tafsirCache[key]);
+        var url = 'https://api.alquran.cloud/v1/surah/' + n + '/' + edition;
+        return fetch(url).then(function (res) {
+            if (!res.ok) throw new Error('http ' + res.status);
+            return res.json();
+        }).then(function (body) {
+            var ayahs = body && body.data && body.data.ayahs;
+            if (!ayahs || !ayahs.length) throw new Error('bad payload');
+            var list = [];
+            for (var i = 0; i < ayahs.length; i += 1) list.push(String(ayahs[i].text || '').trim());
+            tafsirCache[key] = list;
+            return list;
+        });
+    }
+
+    function paintTafsir(n, edition) {
+        var list = tafsirCache[edition + ':' + n];
+        if (!list) return;
+        var nodes = document.querySelectorAll('#reader .tafsir');
+        for (var i = 0; i < nodes.length; i += 1) {
+            var slot = nodes[i].querySelector('.tafsir-txt');
+            var text = list[+nodes[i].getAttribute('data-t') - 1];
+            if (slot) slot.textContent = text ? text : 'مفيش تفسير للآية دي.';
+        }
+        var fail = byId('tafsirFail');
+        if (fail) fail.innerHTML = '';
+    }
+
+    function ensureTafsir(n) {
+        var edition = state.tafsir;
+        var fail = byId('tafsirFail');
+        if (fail) fail.innerHTML = '';
+        if (!n) return;
+        loadTafsir(n, edition).then(function () {
+            if (state.openSurah !== n) return;
+            paintTafsir(n, edition);
+        }).catch(function () {
+            if (state.openSurah !== n) return;
+            var box = byId('tafsirFail');
+            if (box) box.innerHTML = '<div class="fail"><p>مقدرناش نجيب التفسير. يمكن النت قطع.</p><button type="button" class="btn" data-tafsir-retry="1">جرّب تاني</button></div>';
+        });
+    }
+
+    function toggleTafsir() {
+        state.showTafsir = !state.showTafsir;
+        store('pray.tafsirOn', state.showTafsir ? 'on' : 'off');
+        var reader = byId('reader');
+        if (reader) reader.className = 'reader' + (state.showTafsir ? '' : ' no-tafsir');
+        var btn = byId('tafsirBtn');
+        if (btn) btn.textContent = state.showTafsir ? 'إخفاء' : 'إظهار';
+        if (state.showTafsir) ensureTafsir(state.openSurah);
+    }
+
+    function ayahBlocks(ayahs) {
+        var html = '';
+        for (var i = 0; i < ayahs.length; i += 1) {
+            html += '<div class="ayah">' +
+                '<p class="ayah-text">' + esc(ayahs[i]) + ' <span class="ayah-n">' + ar(i + 1) + '</span></p>' +
+                '<p class="tafsir" data-t="' + (i + 1) + '"><span class="tafsir-lbl">التفسير</span><span class="tafsir-txt">…</span></p>' +
+                '</div>';
+        }
+        return html;
+    }
+
+    function playerHtml() {
+        return '<div class="player">' +
+            '<div class="player-head">' +
+            '<span class="player-title">تلاوة السورة</span>' +
+            '<select class="picker" id="reciterSel" aria-label="اختار الشيخ"></select>' +
+            '</div>' +
+            '<div class="player-row">' +
+            '<button type="button" class="btn solid" id="playBtn" data-play="1">▶ اسمع</button>' +
+            '<div class="bar" id="bar" data-seek="1" role="progressbar" aria-label="شريط التقدم"><div class="bar-fill" id="barFill"></div></div>' +
+            '<span class="ptime" id="ptime">٠:٠٠</span>' +
+            '</div>' +
+            '<p class="player-note" id="pnote">بنجهّز قايمة الشيوخ…</p>' +
+            '</div>';
     }
 
     /* ---------- rendering: prayer ---------- */
@@ -824,6 +1161,7 @@ footer bdi {
         var chunkNo = CHUNK_OF[n - 1];
         state.openSurah = n;
         store('pray.surah', String(n));
+        haltAudio();
 
         host.innerHTML =
             '<div class="reader-bar">' +
@@ -832,26 +1170,33 @@ footer bdi {
             '<button type="button" class="btn" data-surah="' + (n - 1) + '"' + (n <= 1 ? ' disabled' : '') + '>السابقة</button>' +
             '<button type="button" class="btn" data-surah="' + (n + 1) + '"' + (n >= 114 ? ' disabled' : '') + '>التالية</button>' +
             '</div></div>' +
-            '<div class="reader" id="reader">' +
+            playerHtml() +
+            '<div class="tafsir-bar">' +
+            '<span class="lbl">التفسير</span>' +
+            '<select class="picker" id="tafsirSel" aria-label="نوع التفسير">' + tafsirOptions() + '</select>' +
+            '<button type="button" class="btn" id="tafsirBtn" data-tafsir-toggle="1">' + (state.showTafsir ? 'إخفاء' : 'إظهار') + '</button>' +
+            '</div>' +
+            '<div class="reader' + (state.showTafsir ? '' : ' no-tafsir') + '" id="reader">' +
             '<h2 class="surah-title">سورة ' + esc(meta.name) + '</h2>' +
             '<p class="surah-meta">' + (meta.meccan ? 'مكية' : 'مدنية') + ' · ' + ar(meta.count) + ' آية</p>' +
             (n === 1 || n === 9 ? '' : '<p class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>') +
+            '<div id="tafsirFail"></div>' +
             '<p class="loading" id="reading">بنجهّز السورة…</p>' +
             '</div>' +
-            '<p class="src">نص المصحف برواية حفص بالرسم العثماني، من مشروع تنزيل (tanzil.net) عبر واجهة alquran.cloud.</p>';
+            '<p class="src">نص المصحف برواية حفص بالرسم العثماني، من مشروع تنزيل (tanzil.net) عبر واجهة alquran.cloud. التلاوات من mp3quran.net، والتفسير من alquran.cloud.</p>';
 
         window.scrollTo(0, 0);
+        fillReciters();
+        updatePlayerNote();
+        updatePlayerUi();
         loadChunk(chunkNo).then(function (data) {
             if (state.openSurah !== n) return;
             var ayahs = data[n];
             var el = byId('reading');
             if (!el) return;
             if (!ayahs) { el.outerHTML = '<div class="fail"><p>مفيش نص للسورة دي.</p></div>'; return; }
-            var html = '';
-            for (var i = 0; i < ayahs.length; i += 1) {
-                html += esc(ayahs[i]) + ' <span class="ayah-n">' + ar(i + 1) + '</span> ';
-            }
-            el.outerHTML = '<p class="quran-text">' + html + '</p>';
+            el.outerHTML = ayahBlocks(ayahs);
+            ensureTafsir(n);
             prefetchNeighbours(n);
         }).catch(function () {
             if (state.openSurah !== n) return;
@@ -901,6 +1246,7 @@ footer bdi {
         if (push) {
             try { history.replaceState(null, '', '#' + tab + (state.openSurah ? '/' + state.openSurah : '')); } catch (e) { /* file:// */ }
         }
+        if (!(tab === 'quran' && state.openSurah)) haltAudio();
         setTabs();
         if (tab === 'prayer') { clearInterval(nextTimer); renderPrayer(); }
         else if (tab === 'adhkar') renderAdhkar();
@@ -909,7 +1255,7 @@ footer bdi {
     }
 
     document.addEventListener('click', function (e) {
-        var t = e.target.closest ? e.target.closest('[data-tab],[data-surah],[data-cat],[data-tap],[data-list],[data-retry]') : null;
+        var t = e.target.closest ? e.target.closest('[data-tab],[data-surah],[data-cat],[data-tap],[data-list],[data-retry],[data-play],[data-seek],[data-tafsir-toggle],[data-tafsir-retry]') : null;
         if (!t) return;
         if (t.hasAttribute('data-tab')) { go('#' + t.getAttribute('data-tab'), true); window.scrollTo(0, 0); return; }
         if (t.hasAttribute('data-surah')) {
@@ -932,11 +1278,32 @@ footer bdi {
             t.className = 'btn' + (done ? '' : ' solid');
             return;
         }
+        if (t.hasAttribute('data-play')) { togglePlay(); return; }
+        if (t.hasAttribute('data-seek')) { seekTo(e); return; }
+        if (t.hasAttribute('data-tafsir-toggle')) { toggleTafsir(); return; }
+        if (t.hasAttribute('data-tafsir-retry')) { ensureTafsir(state.openSurah); return; }
         if (t.hasAttribute('data-retry')) {
             var what = t.getAttribute('data-retry');
             if (what.indexOf('surah:') === 0) renderSurah(+what.split(':')[1]);
             else if (what === 'renderAdhkar') renderAdhkar();
             return;
+        }
+    });
+
+    document.addEventListener('change', function (e) {
+        var t = e.target;
+        if (!t || !t.id) return;
+        if (t.id === 'reciterSel') {
+            state.reciter = t.value;
+            store('pray.reciter', t.value);
+            haltAudio();
+            updatePlayerNote();
+            return;
+        }
+        if (t.id === 'tafsirSel') {
+            state.tafsir = t.value;
+            store('pray.tafsir', t.value);
+            ensureTafsir(state.openSurah);
         }
     });
 
@@ -985,4 +1352,3 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
 <script src="alerts.js" defer></script>
 </body>
 </html>
-
